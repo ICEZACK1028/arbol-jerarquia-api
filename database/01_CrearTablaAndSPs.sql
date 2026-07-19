@@ -45,7 +45,7 @@ END
 GO
 
 -- Actualizar empleado
-CREATE OR ALTER PROCEDURE sp_ActualizarEmpleado
+CREATE OR ALTER PROCEDURE dbo.sp_ActualizarEmpleado
     @Codigo INT,
     @Puesto NVARCHAR(100),
     @Nombre NVARCHAR(100),
@@ -54,18 +54,49 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    -- empleado siendo su propio jefe
     IF @Codigo = @CodigoJefe
     BEGIN
-        RAISERROR('Un empleado no puede ser su propio jefe', 16, 1);
+        RAISERROR('yn empleado no puede ser su propio jefe', 16, 1);
         RETURN;
-    END
+    END;
+
+    -- asegura que no se genere un ciclo en la jerarquía, que un empleado el jefe de su jefe
+    IF @CodigoJefe IS NOT NULL
+    BEGIN
+        DECLARE @Existe BIT = 0;
+
+        ;WITH Ancestros AS
+        (
+            SELECT Codigo, CodigoJefe
+            FROM Empleados
+            WHERE Codigo = @CodigoJefe
+
+            UNION ALL
+
+            SELECT e.Codigo, e.CodigoJefe
+            FROM Empleados e
+            INNER JOIN Ancestros a
+                ON e.Codigo = a.CodigoJefe
+        )
+        SELECT @Existe = 1
+        FROM Ancestros
+        WHERE Codigo = @Codigo;
+
+        IF @Existe = 1
+        BEGIN
+            RAISERROR('no se puede asignar ese jefe porque se produciría un ciclo en la jerarquía', 16, 1);
+            RETURN;
+        END;
+    END;
 
     UPDATE Empleados
-    SET Puesto = @Puesto,
+    SET
+        Puesto = @Puesto,
         Nombre = @Nombre,
         CodigoJefe = @CodigoJefe
     WHERE Codigo = @Codigo;
-END
+END;
 GO
 
 -- Eliminar Empelado
@@ -87,7 +118,7 @@ END
 GO
 
 -- lectura de Arbol
-CREATE OR ALTER PROCEDURE sp_ObtenerArbolEmpleados
+CREATE PROCEDURE sp_ObtenerArbolEmpleados
 AS
 BEGIN
     SET NOCOUNT ON;
