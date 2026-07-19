@@ -1,110 +1,83 @@
-# \# Jerarquía de Empleados — Backend (API REST)
+# Jerarquía de Empleados — Backend (API REST)
 
-# 
+API REST desarrollada con **ASP.NET Core Web API (.NET 8)** para la gestión de empleados y su estructura jerárquica. La API expone operaciones CRUD y devuelve el árbol completo de jerarquía.
 
-# \## Tecnologías
+## Tecnologías
 
-# 
+* .NET 8
+* ASP.NET Core Web API
+* Dapper
+* SQL Server
+* Swagger / OpenAPI
 
-# \- .NET 8 / ASP.NET Core Web API
+## Requisitos previos
 
-# \- Dapper
+* .NET 8 SDK
+* SQL Server 2019 o superior
+* Visual Studio 2022 o Visual Studio Code
 
-# \- SQL Server
+## Configuración de la base de datos
 
-# \- Swagger
+Ejecuta el script ubicado en la carpeta `database/`:
 
+1. `01_CrearTablaAndSPs.sql`
 
+Este script:
 
-# \## Requisitos previos
+* Crea la base de datos `JerarquiaEmpleados`.
+* Crea la tabla `Empleados`.
+* Crea los siguientes procedimientos almacenados:
 
-# 
+  * `sp_ObtenerArbolEmpleados`
+  * `sp_InsertarEmpleado`
+  * `sp_ActualizarEmpleado`
+  * `sp_EliminarEmpleado`
 
-# \- .NET 8 SDK
+## Configuración del proyecto
 
-# \- SQL Server (2019 o superior)
+En el archivo `appsettings.json`, configura la cadena de conexión según tu entorno:
 
-# \- Visual Studio 2022 (o VS Code)
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=JerarquiaEmpleados;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}
+```
 
-# 
+> **Nota:** La cadena anterior utiliza autenticación de Windows. Si utilizas autenticación de SQL Server, reemplázala por una cadena que incluya `User Id` y `Password`.
 
-# \## Configuración de la base de datos
+## Ejecución
 
-# 
+```bash
+dotnet restore
+dotnet run
+```
 
-# 1\. Ejecutar los scripts en `database/` en este orden:
+La API estará disponible en:
 
-# &#x20;  - `01\_CrearTablaAndSPs.sql` — crea la base de datos, la tabla `Empleados` y los stored procedures: `sp\_ObtenerArbolEmpleados`, `sp\_InsertarEmpleado`, `sp\_ActualizarEmpleado`, `sp\_EliminarEmpleado`.
+```text
+https://localhost:7272
+```
 
-# 
+La documentación interactiva de Swagger estará disponible al iniciar la aplicación en el navegador.
 
-# \## Configuración del proyecto
+## Endpoints
 
-# 
+| Método     | Endpoint                  | Descripción                                             |
+| ---------- | ------------------------- | ------------------------------------------------------- |
+| **GET**    | `/api/empleados/arbol`    | Obtiene el árbol completo de la jerarquía de empleados. |
+| **POST**   | `/api/empleados`          | Crea un nuevo empleado.                                 |
+| **PUT**    | `/api/empleados/{codigo}` | Actualiza la información de un empleado existente.      |
+| **DELETE** | `/api/empleados/{codigo}` | Elimina un empleado, siempre que no tenga subordinados. |
 
-# En `appsettings.json`, ajustar la cadena de conexión según tu entorno:
+## Reglas de negocio
 
-# 
+* Un empleado no puede asignarse a sí mismo como jefe.
+* No se permiten referencias circulares dentro de la jerarquía de empleados.
+* No es posible eliminar un empleado que tenga subordinados asignados.
+* Las validaciones de integridad de la jerarquía se realizan mediante procedimientos almacenados y una CTE recursiva.
 
-# \\`\\`\\`json
+## Documentación de la API
 
-# "ConnectionStrings": {
-
-# &#x20; "DefaultConnection": "Server=localhost;Database=JerarquiaEmpleados;Trusted\_Connection=True;TrustServerCertificate=True;"
-
-# }
-
-# \\`\\`\\`
-
-# 
-
-# > Nota: esta cadena usa autenticación de Windows. Si van a usar SQL Server con autenticación por usuario/contraseña, reemplazarla por `User Id=usuario;Password=contraseña;`.
-
-# 
-
-# \## Ejecución
-
-# 
-
-# \\`\\`\\`bash
-
-# dotnet restore
-
-# dotnet run
-
-# \\`\\`\\`
-
-# 
-
-# La API queda disponible en `https://localhost:7272`
-
-# 
-
-# \## Endpoints
-
-# 
-
-# | Método | Ruta                     | Descripción                          |
-
-# |--------|--------------------------|---------------------------------------|
-
-# | GET    | /api/empleados/arbol     | Obtiene la estructura jerárquica completa |
-
-# | POST   | /api/empleados           | Crea un nuevo empleado               |
-
-# | PUT    | /api/empleados/{codigo}  | Actualiza un empleado existente      |
-
-# | DELETE | /api/empleados/{codigo}  | Elimina un empleado (si no tiene subordinados) |
-
-# 
-
-# \## Reglas de negocio validadas
-
-# 
-
-# \- Un empleado no puede ser su propio jefe.
-
-# \- No se permiten referencias circulares en la jerarquía (validado con CTE recursiva desde el sp).
-
-# \- No se puede eliminar un empleado que tenga subordinados asignados.
-
+Una vez iniciada la aplicación, puedes consultar y probar los endpoints desde la interfaz de **Swagger/OpenAPI**.
