@@ -85,3 +85,32 @@ BEGIN
     DELETE FROM Empleados WHERE Codigo = @Codigo;
 END
 GO
+
+-- lectura de Arbol
+CREATE OR ALTER PROCEDURE sp_ObtenerArbolEmpleados
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    WITH ArbolCTE AS (
+        SELECT
+            Codigo, Puesto, Nombre, CodigoJefe,
+            0 AS Nivel,
+            CAST(Codigo AS VARCHAR(MAX)) AS Ruta
+        FROM Empleados
+        WHERE CodigoJefe IS NULL
+
+        UNION ALL
+
+        SELECT
+            e.Codigo, e.Puesto, e.Nombre, e.CodigoJefe,
+            a.Nivel + 1,
+            a.Ruta + '.' + CAST(e.Codigo AS VARCHAR(MAX))
+        FROM Empleados e
+        INNER JOIN ArbolCTE a ON e.CodigoJefe = a.Codigo
+    )
+    SELECT Codigo, Puesto, Nombre, CodigoJefe, Nivel, Ruta
+    FROM ArbolCTE
+    ORDER BY Ruta;
+END
+GO
