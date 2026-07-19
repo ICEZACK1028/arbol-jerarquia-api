@@ -1,7 +1,5 @@
 # Jerarquía de Empleados — Backend (API REST)
 
-API REST desarrollada con **ASP.NET Core Web API (.NET 8)** para la gestión de empleados y su estructura jerárquica. La API expone operaciones CRUD y devuelve el árbol completo de jerarquía.
-
 ## Tecnologías
 
 * .NET 8
