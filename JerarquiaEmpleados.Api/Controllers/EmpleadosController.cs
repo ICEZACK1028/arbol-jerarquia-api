@@ -24,7 +24,7 @@ namespace JerarquiaEmpleados.Api.Controllers
         {
             var empleados = await _repository.ObtenerArbolAsync();
             return Ok(empleados);
-        }
+            }
 
         // POST: api/empleados
         [HttpPost]
